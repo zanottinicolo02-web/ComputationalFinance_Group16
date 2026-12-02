@@ -72,6 +72,24 @@ Because daily P&L is **squared** (including Day-0 initial trading costs), **a si
 - **What you hedge:** Everything `S3` hedges (deltas, two-wing vega, skew, vanna, gamma, theta) **plus** the residual Asian-vs-European vega mismatch across the entire life of the collar, entry/exit spread spikes, and expiry/deep-ITM edge cases.
 - **What remains unhedged (the irreducible floor):** Small residual Asian-vs-European **gamma/basis** (too small to justify extra option spreads—a short-dated gamma hedge layer was analyzed and rejected because shorter options have only ~1.2× the gamma-per-vega of `Apr21`, requiring prohibitive notional), 1,000 bbl lot rounding, and unavoidable bid-ask costs.
 
+### Summary: Which Layers and Features Are Active Across `S1`–`S4`?
+
+Foundational conventions are shared across strategies so comparisons are apples-to-apples, while the lifecycle and execution refinements are active **only in `S4`** ([`strategy.py`](Federico/codice/strategy.py)):
+
+| Feature / Layer | `S1` Delta | `S2` Delta+Vega | `S3` Static+Delta | **`S4` (`BEST`)** |
+|---|:---:|:---:|:---:|:---:|
+| **Shared modeling** (settle smiles, `/252` vol time, `tanh` wings) | ON | ON | ON | **ON** |
+| **Daily dual-leg futures delta** (`delta_band_lots = 0`) | ON | ON | ON | **ON** |
+| **Smile-consistent option delta** (`option_delta_smile = True`) | — | ON | ON | **ON** |
+| **Dynamic Leg-2 vega** (`dominant` anchor, `5%` band, `$10` switch) | — | ON | — | **ON** |
+| **Static opposite collar on Leg 1** + `let_expire` rule | — | — | ON (`1M` bbl, `10d` fixed) | **ON** |
+| **Vega-matched static sizing** (`collar_vega`, 1.0×) | — | — | OFF | **ON only in `S4`** |
+| **Adaptive entry phasing ($k^* \in [3, 12]$)** | — | — | OFF | **ON only in `S4`** |
+| **Opportunistic spread-aware ramp-up** | — | — | OFF | **ON only in `S4`** |
+| **Defer dynamic vega during ramp-up** | — | — | — | **ON only in `S4`** |
+| **Continuous over-hedge wing trimming** (`trim_days = 10,000`) | — | — | OFF | **ON only in `S4`** |
+| **5-day phased early exit** (`exit_days = 5`) | — | — | OFF (`1d`) | **ON only in `S4`** |
+
 ---
 
 ## Part 2: Technical Details of `S4` — Layer by Layer
