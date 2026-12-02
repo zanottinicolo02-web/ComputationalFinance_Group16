@@ -16,7 +16,7 @@
   "media_realizzata": 50.24363636363637,
   "strategie": {
     "S0_nessuna": {
-      "label": "Nessuna copertura",
+      "label": "No hedge",
       "metrica": 470301237734.79987,
       "rms": 685785.1250463222,
       "costi": -0.0,
@@ -24,7 +24,7 @@
       "max_pnl": 4399174.896621674
     },
     "S1_delta": {
-      "label": "Delta con futures",
+      "label": "Delta with futures",
       "metrica": 44173547193.283844,
       "rms": 210175.03941544498,
       "costi": 92319.99999999828,
@@ -32,7 +32,7 @@
       "max_pnl": 1823060.1908840844
     },
     "S2_delta_vega": {
-      "label": "Delta + vega con un'opzione",
+      "label": "Delta + vega with one option",
       "metrica": 1933747177.6911929,
       "rms": 43974.39229473436,
       "costi": 579319.9999999986,
@@ -40,7 +40,7 @@
       "max_pnl": 379577.19254360674
     },
     "S3_statica_delta": {
-      "label": "Collar opposto statico + delta",
+      "label": "Static opposite collar + delta",
       "metrica": 503515302.44000834,
       "rms": 22439.14665133254,
       "costi": 364654.99999999924,
@@ -48,7 +48,7 @@
       "max_pnl": 160125.59759685444
     },
     "S4_statica_delta_vega": {
-      "label": "Collar opposto statico + delta + vega",
+      "label": "Static opposite collar + delta + vega",
       "metrica": 201099996.29023486,
       "rms": 14180.973037497633,
       "costi": 422009.99999999953,

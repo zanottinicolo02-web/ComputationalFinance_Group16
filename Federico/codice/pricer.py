@@ -243,3 +243,43 @@ def solve_k_put(state: MarketState, k_call: float) -> tuple[float, float]:
     while h(hi) < 0:
         hi *= 1.5
     return brentq(h, 1e-6, hi, xtol=1e-10), c
+
+
+# ------------------------------------------------------------ verifica del Monte Carlo
+def mc_vanilla_convergence(state: MarketState, maturities=(0.25, 0.5, 1.0),
+                           n_paths=(1_000, 4_000, 16_000, 64_000, 256_000),
+                           moneyness=(0.8, 1.0, 1.2), seed: int = 7) -> pd.DataFrame:
+    """Controlla che il motore Monte Carlo converga al prezzo plain vanilla (Black-76).
+
+    Per ciascuna gamba, scadenza T e strike K = moneyness·F si costruisce un "basket" con un
+    solo fixing su quella gamba alla data T: il payoff è allora una call (K >= F) o una put
+    (K < F) europea, il cui prezzo esatto è Black-76 con la stessa vol (letta sullo smile).
+    Si usa lo stesso motore del collar (price_mc) senza control variate, perché con un solo
+    fixing la control variate geometrica coincide con il payoff e darebbe il prezzo esatto
+    per costruzione. Lo sconto è 1 (Black-76 non scontato, r = 0).
+    Restituisce una riga per (gamba, T, K, numero di traiettorie).
+    """
+    from vol import black76_price
+    rows = []
+    for leg in (0, 1):
+        F = float(state.f[leg])
+        if not np.isfinite(F):
+            continue
+        mats = list(maturities)
+        if np.any(state.leg == leg):                   # anche la scadenza dei fixing veri di questa gamba
+            mats.append(round(float(state.theta[state.leg == leg].max()), 4))
+        for T in mats:
+            for mny in moneyness:
+                K = mny * F
+                is_call = mny >= 1.0
+                st = replace(state, theta=np.array([float(T)]), leg=np.array([leg]), known_sum=0.0,
+                             n_total=1, discount=1.0, vol_shift=0.0)
+                sigma = float(_leg_vols(st, np.log(K / F))[leg])
+                exact = float(black76_price(F, K, T, sigma, is_call))
+                for n in n_paths:
+                    r = price_mc(st, K, is_call, n_paths=n, seed=seed, control_variate=False)
+                    rows.append(dict(leg=leg, T=T, K=K, moneyness=mny, option="call" if is_call else "put",
+                                     sigma=sigma, n_paths=n, mc=r.price, se=r.std_error, black76=exact,
+                                     err=r.price - exact,
+                                     err_in_se=(r.price - exact) / r.std_error if r.std_error > 0 else 0.0))
+    return pd.DataFrame(rows)

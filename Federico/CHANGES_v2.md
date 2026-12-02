@@ -1,3 +1,15 @@
+# Update 2 Dec (v2.1) – validation and plots only, strategy unchanged (S4 still 1.96e8)
+
+- **Monte Carlo convergence to the plain-vanilla price** (hint in the assignment, point 4): `pricer.mc_vanilla_convergence`.
+  For each futures (Apr21, May21), maturity (0.25, 0.5, 1 year and the actual fixing date) and strike (80%, 100%, 120% of F),
+  the same MC engine used for the collar prices a single-fixing payoff, i.e. a European option, and is compared with Black-76
+  at the same smile vol, for 1k to 256k paths (control variate off: with one fixing it would reproduce the exact price by
+  construction). At 256k paths: max error 1.1 ¢/bbl, max |error| / standard error = 0.68; the standard error falls like 1/√n.
+  Output: `output/train_feb2021/convergenza_mc_vanilla.png` and `.csv`; new test `test_mc_converges_to_black76`.
+- **All plots in English** (titles, axes, legends, strategy names). File names are unchanged, so the figures already
+  linked in Overleaf keep working once replaced.
+- Tests: 44 passed.
+
 # Changes in v2 (27 Nov) – on top of Carlo's version of 26 Nov
 
 All changes were kept only if they improve (or leave unchanged) the S4 metric on **all five** test collars:

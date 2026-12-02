@@ -27,7 +27,7 @@ traded in whole lots of 1,000 bbl; buy at ask, sell at bid; futures-style margin
 2. **Fixing calendar**: 20 business days of Feb 2021 → 19 fixings on Apr21, the last one (26 Feb) on May21 (Q&A of 10 Nov).
 3. **Implied vols**: Black-76 (r = 0) on liquid OTM options, from settlement prices (the same prices used to mark the hedges); time measured in business days (/252, no variance over weekends); every day a PCHIP smile in log-moneyness ln(K/F) for each leg, with smooth (C¹, tanh-damped) wings outside the quoted strikes.
 4. **Correlation**: EWMA (λ = 0.94) of the two futures' log-returns.
-5. **Pricing**: moment matching (lognormal approximation of the average), validated with Monte Carlo (antithetic + geometric control variate); K_put solved so that the collar costs zero.
+5. **Pricing**: moment matching (lognormal approximation of the average), validated with Monte Carlo (antithetic + geometric control variate); K_put solved so that the collar costs zero. Before trusting it on the collar, the Monte Carlo engine is checked against the plain-vanilla Black-76 price on each futures, for maturities 0.25 / 0.5 / 1 year and the actual fixing date, and strikes at 80% / 100% / 120% of the futures (`output/train_feb2021/convergenza_mc_vanilla.png` and `.csv`).
 6. **Greeks**: bump and reprice; the smile moves with the futures (sticky moneyness), also for the delta of the listed hedge options.
 7. **Hedging (S4)**:
    - *static part*: sell Apr21 puts at strike 45 and buy Apr21 calls at 80/75 (60%/40%), sized so that their vega equals the vega of the collar's put and call legs. Built over k* = 3–12 days (adaptive: spread cost vs volatility risk), buying more on days when the spread is tight; realigned to the collar vega whenever it is over-hedged by more than 15%; closed gradually over 5 days before expiry (options whose time value is below the bid-ask are left to expire);
@@ -71,18 +71,18 @@ python main.py --test               # Oct 2022 test collar, once the test data i
 
 ## Tests: what they are for
 
-`codice/tests/` contains 43 automated checks. They are **not** needed to run the project: they exist so
+`codice/tests/` contains 44 automated checks. They are **not** needed to run the project: they exist so
 that anyone who edits the code can see in ~10 seconds whether something broke.
 
 ```bash
 cd codice
-python -m pytest -q tests           # expected: "43 passed"
+python -m pytest -q tests           # expected: "44 passed"
 ```
 
 They check, among other things:
 - **data and calendar**: futures expiries; 19 fixings on Apr21 and 1 on May21 (20/1 for the test collar); every fixing day has a price;
 - **volatility**: inverting Black-76 gives back the option price; put-call parity; vega matches a finite difference; prices outside no-arbitrage bounds give no vol; the liquidity filters are respected;
-- **pricing**: with a single fixing the basket price equals Black-76; moment matching agrees with Monte Carlo; known fixings are handled correctly; Call 78 = Put K_put at emission;
+- **pricing**: with a single fixing the basket price equals Black-76; the Monte Carlo engine converges to Black-76 on a single futures (error within 4 standard errors, standard error falling like 1/√n); moment matching agrees with Monte Carlo; known fixings are handled correctly; Call 78 = Put K_put at emission;
 - **backtest**: the five P&L components add up to the daily P&L; positions are whole multiples of 1,000 bbl; at the end the collar is worth its payoff; the static hedge is opened and closed; hedging reduces the metric (S4 < S2 < S1 < S0).
 
 Run them after every change. If one fails, the message says which check and why.

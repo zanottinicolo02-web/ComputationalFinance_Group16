@@ -24,7 +24,7 @@ import pandas as pd
 
 from backtest import prepare, run_backtest, summary_table
 from config import OUTPUT_DIR, PSEUDO_OOS, TEST, TRAIN, CollarConfig
-from pricer import price_mc, price_mm
+from pricer import mc_vanilla_convergence, price_mc, price_mm
 from strategy import BEST, DELTA_DAILY, MAIN_STRATEGIES, VARIANTS
 import report_plots as rp
 
@@ -150,6 +150,14 @@ def run_collar(cfg: CollarConfig, label: str, full: bool = True) -> dict:
         rp.plot_mc_validation(val, out / "validazione_mc.png")
         info["validazione_mc_max_diff_in_se"] = float(val.diff_in_se.abs().max())
         info["validazione_mc_max_diff_cent"] = float((val.mm - val.mc).abs().max() * 100)
+        # il motore Monte Carlo converge al prezzo plain vanilla su ogni futures (suggerimento della consegna)
+        conv = mc_vanilla_convergence(ctx.states[0])
+        conv.to_csv(out / "convergenza_mc_vanilla.csv", index=False)
+        rp.plot_mc_convergence(conv, rp._leg_names(ctx), out / "convergenza_mc_vanilla.png")
+        big = conv[conv.n_paths == conv.n_paths.max()]
+        info["convergenza_mc_vanilla"] = dict(n_paths=int(conv.n_paths.max()),
+                                             max_err_cent=float(big.err.abs().max() * 100),
+                                             max_err_in_se=float(big.err_in_se.abs().max()))
 
         # sensibilità: banda sul delta
         bands = []
@@ -209,7 +217,7 @@ def main() -> None:
         return
     train = run_collar(TRAIN, "Training (febbraio 2021)")
     oos = run_collar(PSEUDO_OOS, "Prova generale (dicembre 2020)", full=False)
-    rp.plot_comparison({"training feb 2021": train["table"], "prova generale dic 2020": oos["table"]},
+    rp.plot_comparison({"training (Feb 2021)": train["table"], "second check (Dec 2020)": oos["table"]},
                        OUTPUT_DIR / "confronto_strategie.png")
 
 

@@ -16,7 +16,7 @@
   "media_realizzata": 62.196000000000005,
   "strategie": {
     "S0_nessuna": {
-      "label": "Nessuna copertura",
+      "label": "No hedge",
       "metrica": 330622590344.4368,
       "rms": 574997.9046435185,
       "costi": -0.0,
@@ -24,7 +24,7 @@
       "max_pnl": 3972119.727101056
     },
     "S1_delta": {
-      "label": "Delta con futures",
+      "label": "Delta with futures",
       "metrica": 34060204123.587116,
       "rms": 184554.0682932433,
       "costi": 104964.9999999993,
@@ -32,7 +32,7 @@
       "max_pnl": 1497282.708662616
     },
     "S2_delta_vega": {
-      "label": "Delta + vega con un'opzione",
+      "label": "Delta + vega with one option",
       "metrica": 1996797432.5727913,
       "rms": 44685.53941235119,
       "costi": 730464.9999999993,
@@ -40,7 +40,7 @@
       "max_pnl": 337173.36541461153
     },
     "S3_statica_delta": {
-      "label": "Collar opposto statico + delta",
+      "label": "Static opposite collar + delta",
       "metrica": 219447450.95116514,
       "rms": 14813.758839375141,
       "costi": 348879.9999999995,
@@ -48,7 +48,7 @@
       "max_pnl": 84618.46904117172
     },
     "S4_statica_delta_vega": {
-      "label": "Collar opposto statico + delta + vega",
+      "label": "Static opposite collar + delta + vega",
       "metrica": 196139567.43337837,
       "rms": 14004.98366415964,
       "costi": 492889.99999999965,
@@ -58,6 +58,11 @@
   },
   "validazione_mc_max_diff_in_se": 87.7872973677328,
   "validazione_mc_max_diff_cent": 0.16320260327074843,
+  "convergenza_mc_vanilla": {
+    "n_paths": 256000,
+    "max_err_cent": 1.1062057816741522,
+    "max_err_in_se": 0.6763981821188262
+  },
   "sensibilita_vega_statica": [
     {
       "quota_vega_statica": 0.7,

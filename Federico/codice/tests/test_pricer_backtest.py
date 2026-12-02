@@ -141,3 +141,13 @@ def test_static_trim_avoids_excessive_calendar_spread(results):
     d = results[BEST.name].daily
     last_month = d.loc["2021-02-01":]
     assert last_month.opt_put_qty.abs().max() < 150_000
+
+
+def test_mc_converges_to_black76(ctx):
+    """Il motore Monte Carlo, su un solo futures e un solo fixing, converge a Black-76."""
+    from pricer import mc_vanilla_convergence
+    df = mc_vanilla_convergence(ctx.states[0], maturities=(0.5,), n_paths=(4_000, 64_000), moneyness=(1.0,))
+    big = df[df.n_paths == 64_000]
+    assert (big.err_in_se.abs() < 4).all()
+    se = df.groupby("n_paths").se.mean()
+    assert se.loc[64_000] < se.loc[4_000] / 3           # errore standard ~ 1/√n (atteso: /4)

@@ -80,13 +80,13 @@ class HedgeStrategy:
         return self.vega_mode != "none"
 
 
-UNHEDGED = HedgeStrategy("S0_nessuna", "Nessuna copertura", hedge_delta=False)
-DELTA_DAILY = HedgeStrategy("S1_delta", "Delta con futures")
-DELTA_VEGA = HedgeStrategy("S2_delta_vega", "Delta + vega con un'opzione",
+UNHEDGED = HedgeStrategy("S0_nessuna", "No hedge", hedge_delta=False)
+DELTA_DAILY = HedgeStrategy("S1_delta", "Delta with futures")
+DELTA_VEGA = HedgeStrategy("S2_delta_vega", "Delta + vega with one option",
                            vega_mode="single", vega_reference="dominant")
-STATIC_DELTA = HedgeStrategy("S3_statica_delta", "Collar opposto statico + delta",
+STATIC_DELTA = HedgeStrategy("S3_statica_delta", "Static opposite collar + delta",
                              static_hedge=True, static_phase_days=10)   # senza opzione dinamica: 1M bbl
-STATIC_DELTA_VEGA = HedgeStrategy("S4_statica_delta_vega", "Collar opposto statico + delta + vega",
+STATIC_DELTA_VEGA = HedgeStrategy("S4_statica_delta_vega", "Static opposite collar + delta + vega",
                                   static_hedge=True, static_phase_days=0, static_defer_dynamic=True,
                                   static_opportunistic=True, static_trim_days=10_000, static_exit_days=5,
                                   static_scale="collar_vega", vega_mode="single", vega_reference="dominant")
